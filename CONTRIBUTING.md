@@ -77,6 +77,7 @@ and underscores.
 | `types` | The widget types it brings — what a dashboard saves a tile as. For Dart, each `type:` its descriptors declare. For JSON, `custom_` and then the `type` in its file. Nobody else's, and never renamed. |
 | `permissions` | Dart only: what it reaches for beyond drawing. See below. |
 | `minApp` | The oldest HomeCanvas it works with. |
+| `starts` | Dart only, and optional: `true` for one that does more than bring widgets — see below. Needs `minApp` 2.1.0. |
 
 ### What a Dart add-on may do
 
@@ -108,6 +109,29 @@ Its entry file ends with what it brings:
 ```dart
 final widgetTypes = <DashboardWidgetType>[tideTimesWidgetType];
 ```
+
+### One that does more than bring widgets
+
+From HomeCanvas 2.1, an add-on can also add voice commands, run something
+in the background, and bring a section of its own to Settings. Say
+`"starts": true` in its `addon.json`, and declare in its entry file:
+
+```dart
+import 'package:home_canvas/addons/addon_host.dart';
+
+void start(AddonHost host) {
+  host.addSwitchable(MyHeater());        // "turn the heater off"
+  host.hear((heard) => null);            // what the panel had nothing for
+  host.addSettings(const AddonSettings(  // a section in Settings
+    tab: SettingsTab.home, title: heaterTitle, build: heaterSettings,
+  ));
+}
+```
+
+The app calls it once as it comes up. `host.find<T>()` gives it the app's
+services, among them the `DeviceChannel` to the phones and computers paired
+with the panel. `lib/addons/addon_host.dart` in HomeCanvas says what each
+of these does. It must still bring at least one widget.
 
 ### What a JSON add-on may do
 

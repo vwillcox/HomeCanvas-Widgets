@@ -88,6 +88,21 @@ class Checks(unittest.TestCase):
         self.addon()
         self.assertEqual(self.errors(), [])
 
+    def test_one_that_starts_declares_it_and_needs_a_new_enough_app(self):
+        starting = GOOD + "\nvoid start(AddonHost host) {}\n"
+        self.addon(starting, starts=True, minApp="2.1.0")
+        self.assertEqual(self.errors(), [])
+        # Before 2.1 the app never calls it.
+        self.addon(starting, starts=True, minApp="2.0.0")
+        self.assertTrue(any("never starts it" in e for e in self.errors()))
+        # Saying it starts, with nothing to start.
+        self.addon(GOOD, starts=True, minApp="2.1.0")
+        self.assertTrue(any("must declare void start" in e for e in self.errors()))
+        self.addon(GOOD, starts="yes", minApp="2.1.0")
+        self.assertTrue(any('"starts": true or false' in e for e in self.errors()))
+        self.addon(GOOD, starts=False)
+        self.assertEqual(self.errors(), [])
+
     def test_running_a_program_must_be_declared(self):
         self.addon(GOOD + "\nvoid f() { Process.run('ls', []); }\n")
         self.assertTrue(any('"process"' in e for e in self.errors()))

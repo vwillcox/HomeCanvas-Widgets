@@ -39,6 +39,8 @@ TYPE = re.compile(r"^[a-z][A-Za-z0-9_]{1,39}$")
 DART = re.compile(r"^[a-z][a-z0-9_]*\.dart$")
 JSON_FILE = re.compile(r"^[a-z][a-z0-9_]*\.json$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
+# What the app calls, in an add-on whose addon.json says "starts".
+START = re.compile(r"^void\s+start\s*\(\s*AddonHost\s+\w+\s*\)", re.M)
 # A theme's own name, as a panel's config.json keeps it: hyphens allowed.
 THEME_ID = re.compile(r"^[a-z][a-z0-9-]{1,39}$")
 COLOUR = re.compile(r"^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
@@ -306,12 +308,33 @@ def check_manifest(id, m, rep):
     known = {
         "name", "description", "author", "authorUrl", "category", "glyph",
         "version", "kind", "entry", "types", "permissions", "minApp",
-        "screenshot", "starter", "themes",
+        "screenshot", "starter", "themes", "starts",
     }
+    check_starts(id, m, rep)
     for key in m:
         if key not in known:
             rep.error(id, f'"{key}" is not something an addon.json has')
     return types
+
+
+# The first HomeCanvas that starts an add-on: before it, one that says
+# "starts" is built in and never started.
+STARTS_FROM = "2.1.0"
+
+
+def check_starts(id, m, rep):
+    """"starts": an add-on in Dart that does more than bring widgets — its
+    entry has a `start` the app calls as it comes up."""
+    if "starts" not in m:
+        return
+    if m.get("kind") != "dart" or not isinstance(m["starts"], bool):
+        rep.error(id, 'only an add-on in Dart has "starts": true or false')
+        return
+    least = m.get("minApp")
+    if m["starts"] and isinstance(least, str) and VERSION.match(least) \
+            and parts(least) < parts(STARTS_FROM):
+        rep.error(id, f'an add-on that "starts" needs "minApp" {STARTS_FROM} or newer: '
+                      "an older HomeCanvas never starts it")
 
 
 def check_files(id, m, rep):
@@ -409,6 +432,8 @@ def check_dart(id, m, own, rep):
                 rep.error(where, f"fetches {url} without TLS; use https://")
     for perm in sorted(declared - used):
         rep.error(id, f'asks for "{perm}" and does not use it')
+    if m.get("starts") is True and not START.search(everything):
+        rep.error(id, f"{entry} says it starts: it must declare void start(AddonHost host)")
     if not re.search(r"^\s*(final|const|var|List<DashboardWidgetType>)\b[^;=]*\bwidgetTypes\s*=", everything, re.M):
         rep.error(id, f"{entry} must declare what it brings: final widgetTypes = <DashboardWidgetType>[…];")
     for t in m.get("types") or []:
