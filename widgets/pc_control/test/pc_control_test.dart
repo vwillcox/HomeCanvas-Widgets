@@ -10,6 +10,7 @@ import 'package:home_canvas/dashboard/widget_registry.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/pc_control/pc_control.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/pc_control/pc_settings.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/pc_control/pc_tile.dart';
+import 'package:home_canvas/dashboard/widgets/custom/addons/pc_control/pc_voice.dart';
 import 'package:home_canvas/services/computer_power.dart';
 import 'package:home_canvas/services/device_channel.dart';
 import 'package:home_canvas/services/link_outbox.dart';
@@ -256,6 +257,21 @@ void main() {
     );
     await outbox.configure(computer(), 'off', 'sleep');
     expect(await voice.setPower(false), isNull);
+  });
+
+  test('says what went wrong, and nothing when it went as asked', () {
+    String? said(PcSwitch r, {bool on = true}) => PcVoice.said(r, on: on);
+    expect(said(PcSwitch.done), isNull);
+    expect(said(PcSwitch.none), isNull);
+    expect(said(PcSwitch.already), 'The PC is already on.');
+    expect(said(PcSwitch.already, on: false), 'The PC is already off.');
+    expect(said(PcSwitch.notWoken), "The PC didn't wake up.");
+    expect(
+      said(PcSwitch.cannotWake),
+      "The PC hasn't told the panel how to wake it yet.",
+    );
+    expect(said(PcSwitch.notChosen), contains('Choose in Settings'));
+    expect(said(PcSwitch.cannotSleep), contains('too old'));
   });
 
   test('without a channel to devices, it brings nothing', () {
