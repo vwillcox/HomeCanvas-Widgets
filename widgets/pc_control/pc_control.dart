@@ -21,8 +21,8 @@ final pcControlWidgetType = DashboardWidgetType(
   type: 'pc_control',
   name: 'PC control',
   description:
-      'Your computers: on or off, switch them off or to sleep, and wake '
-      'them.',
+      'Your computers: see which are on, switch them off or to sleep, and '
+      'wake them.',
   glyph: '🖥️',
   category: WidgetCategory.homeLab,
   defaultWidth: 3,

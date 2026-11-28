@@ -78,7 +78,7 @@ class _PcTileState extends State<PcTile> with PauseWhenHidden, ShownTimers {
         PcSwitch.cannotWake => tr('pc.cannotWake', 'Can’t be woken yet'),
         PcSwitch.cannotSleep => tr(
           'pc.helperTooOld',
-          'Its helper is too old to sleep',
+          'Its helper is too old for sleep',
         ),
         _ => null,
       };
@@ -111,7 +111,7 @@ class _PcTileState extends State<PcTile> with PauseWhenHidden, ShownTimers {
                   )
                 : tr(
                     'pc.notFound',
-                    'No computer called {name} has asked yet.',
+                    'No computer called {name} has connected yet.',
                     {'name': only},
                   ),
             theme: t,
