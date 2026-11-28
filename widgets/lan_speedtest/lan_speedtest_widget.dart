@@ -225,7 +225,7 @@ final lanSpeedtestWidgetType = DashboardWidgetType(
       kind: OptionKind.text,
       defaultValue: '',
       help:
-          'The OpenSpeedTest server, e.g. http://10.0.0.218:3000 — run it '
+          'The OpenSpeedTest server, e.g. http://10.0.0.20:3000 — run it '
           'with: docker run -d --restart=unless-stopped --name openspeedtest '
           '-p 3000:3000 -p 3001:3001 openspeedtest/latest',
     ),

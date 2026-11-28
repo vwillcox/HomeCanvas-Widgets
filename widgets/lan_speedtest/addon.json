@@ -5,7 +5,7 @@
   "authorUrl": "https://github.com/vwillcox",
   "category": "Network",
   "glyph": "🔁",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kind": "dart",
   "entry": "lan_speedtest_widget.dart",
   "types": [

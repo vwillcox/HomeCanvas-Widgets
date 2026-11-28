@@ -473,7 +473,7 @@ final serversWidgetType = DashboardWidgetType(
       addLabel: 'Add a machine',
       help:
           'Where its Glances answers, such as casaos.local or '
-          'http://10.0.0.76:61208. The port can be left off.',
+          'http://10.0.0.25:61208. The port can be left off.',
       fields: [
         WidgetOption(key: 'name', label: 'Name', defaultValue: ''),
         WidgetOption(key: 'address', label: 'Address', defaultValue: ''),

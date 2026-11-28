@@ -660,19 +660,19 @@ void main() {
 
     test('a self-hosted Homey is found on its own port', () async {
       http.port = 4859;
-      use('10.0.0.178', 'secret');
+      use('10.0.0.35', 'secret');
       homey.watch(['lamp']);
       await homey.ensure();
       expect(homey.error, isNull);
       expect(homey.device('lamp'), isNotNull);
       expect(
         '${socket.opened.single}',
-        'ws://10.0.0.178:4859/socket.io/?EIO=3&transport=websocket',
+        'ws://10.0.0.35:4859/socket.io/?EIO=3&transport=websocket',
       );
 
       // A port that was given is the only one tried.
       http.asked.clear();
-      use('10.0.0.178:8123', 'secret');
+      use('10.0.0.35:8123', 'secret');
       await homey.ensure();
       expect(http.asked, ['GET /api/manager/system/ping']);
       expect(homey.error, 'Could not reach Homey');
