@@ -101,6 +101,11 @@ class Checks(unittest.TestCase):
         self.addon(GOOD, starts="yes", minApp="2.1.0")
         self.assertTrue(any('"starts": true or false' in e for e in self.errors()))
         self.addon(GOOD, starts=False)
+        # With no widget at all, only one that starts.
+        self.addon(GOOD, types=[], starts=False)
+        self.assertTrue(any('"types" must list' in e for e in self.errors()))
+        self.addon(starting, types=[], starts=True, minApp="2.1.0")
+        self.assertFalse(any('"types" must list' in e for e in self.errors()))
         self.assertEqual(self.errors(), [])
 
     def test_running_a_program_must_be_declared(self):

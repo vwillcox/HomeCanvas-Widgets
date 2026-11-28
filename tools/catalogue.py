@@ -297,7 +297,9 @@ def check_manifest(id, m, rep):
     else:
         if "themes" in m:
             rep.error(id, 'only a theme has "themes"')
-        if not (isinstance(types, list) and types and all(isinstance(t, str) for t in types)):
+        # One that "starts" may bring no widget at all, only what it does.
+        if not (isinstance(types, list) and (types or m.get("starts") is True)
+                and all(isinstance(t, str) for t in types)):
             rep.error(id, '"types" must list the widget types it brings')
             types = []
     perms = m.get("permissions", [])

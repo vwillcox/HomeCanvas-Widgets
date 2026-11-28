@@ -1,0 +1,16 @@
+{
+  "name": "Phone sharing",
+  "description": "Share photos, videos, links, notes and parcel tracking to the panel from the HomeCanvas Share app on Android, end-to-end encrypted, and send links back with “Send to…”. Pair each phone under Settings → Sharing → Paired devices.",
+  "author": "Vincent Willcox",
+  "authorUrl": "https://github.com/vwillcox",
+  "category": "Home lab",
+  "glyph": "📱",
+  "version": "1.0.0",
+  "kind": "dart",
+  "entry": "phone_share.dart",
+  "types": [],
+  "permissions": ["files"],
+  "minApp": "2.1.0",
+  "screenshot": "screenshot.png",
+  "starts": true
+}
