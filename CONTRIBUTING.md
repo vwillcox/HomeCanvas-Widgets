@@ -131,7 +131,8 @@ void start(AddonHost host) {
 The app calls it once as it comes up. `host.find<T>()` gives it the app's
 services, among them the `DeviceChannel` to the phones and computers paired
 with the panel. `lib/addons/addon_host.dart` in HomeCanvas says what each
-of these does. It must still bring at least one widget.
+of these does. It may bring no widget at all: `"types": []`, and a
+`widgetTypes` that is an empty list, as Phone sharing does.
 
 ### What a JSON add-on may do
 
