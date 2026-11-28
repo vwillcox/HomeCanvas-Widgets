@@ -43,8 +43,8 @@ class _PcTileState extends State<PcTile> with PauseWhenHidden, ShownTimers {
   /// Asked to switch off, and when.
   final _asked = <String, DateTime>{};
 
-  /// What went wrong last, until something else is asked of it.
-  final _wrong = <String, String>{};
+  /// What went wrong last: what to say, whether it was on then, and when.
+  final _wrong = <String, (String, bool, DateTime)>{};
 
   ComputerPower? get _power => widget.power ?? pcPower;
 
@@ -82,7 +82,9 @@ class _PcTileState extends State<PcTile> with PauseWhenHidden, ShownTimers {
         ),
         _ => null,
       };
-      if (wrong != null) _wrong[pc.kid] = wrong;
+      if (wrong != null) {
+        _wrong[pc.kid] = (wrong, power.outbox.isHere(pc), power.outbox.now);
+      }
     });
   }
 
@@ -150,13 +152,20 @@ class _PcTileState extends State<PcTile> with PauseWhenHidden, ShownTimers {
         (!here || power.outbox.now.difference(asked) > PcTile.askedFor)) {
       _asked.remove(pc.kid);
     }
+    // Old news once it has come or gone since, or after a while.
+    final wrong = _wrong[pc.kid];
+    if (wrong != null &&
+        (wrong.$2 != here ||
+            power.outbox.now.difference(wrong.$3) > PcTile.askedFor)) {
+      _wrong.remove(pc.kid);
+    }
     final sleeps = pc.settings['off'] == 'sleep';
     final waking = _waking.contains(pc.kid);
     final canWake =
         (pc.settings['wake'] ?? pc.wakeMac) != null && pc.address != null;
 
     final status =
-        _wrong[pc.kid] ??
+        _wrong[pc.kid]?.$1 ??
         (waking
             ? tr('pc.waking', 'Waking…')
             : _asked.containsKey(pc.kid)

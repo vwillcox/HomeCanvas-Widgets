@@ -208,7 +208,13 @@ void main() {
       ..provide<ShareInboxService>(cards)
       ..provide<ConfigService>(config);
     expect(link.inUse, isFalse);
+    keyFolder = '${dir.path}/started';
+    addTearDown(() => keyFolder = null);
     abilities.start(installed: {'phone_share': start});
+    // Its key made before the folder it is in goes.
+    while (!File('${dir.path}/started/share_keys.json').existsSync()) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     expect(abilities.started, ['phone_share']);
     expect(link.inUse, isTrue);
     expect(abilities.settingsFor(SettingsTab.sharing), hasLength(1));

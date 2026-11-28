@@ -148,6 +148,22 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('that it did not wake is not said once it has come', (
+    tester,
+  ) async {
+    await ask();
+    now = now.add(const Duration(hours: 9));
+    await showTile(tester);
+    await tester.tap(find.text('Wake'));
+    await tester.pumpAndSettle();
+    expect(find.text('It didn’t wake up'), findsOneWidget);
+    await ask();
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('It didn’t wake up'), findsNothing);
+    expect(find.text('On'), findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('nothing to wake it by: no button for that', (tester) async {
     await ask(mac: null);
     now = now.add(const Duration(hours: 9));
