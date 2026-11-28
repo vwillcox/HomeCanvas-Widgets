@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "repo": "vwillcox/HomeCanvas-Widgets",
- "commit": "2fb11b0e0b2475f76a29acb080fdc850bb4c938b",
- "generated": "2026-11-28T11:38:56Z",
+ "commit": "c1b6d5594401b13cae124d6c8b1d92f6aec9cfa5",
+ "generated": "2026-11-28T23:20:02Z",
  "addons": [
   {
    "id": "air_quality",
@@ -515,7 +515,7 @@
    "authorUrl": "https://github.com/vwillcox",
    "category": "Network",
    "glyph": "🔁",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "kind": "dart",
    "entry": "lan_speedtest_widget.dart",
    "types": [
@@ -527,8 +527,8 @@
    "files": [
     {
      "path": "lan_speedtest_widget.dart",
-     "sha256": "e1a53e91f1ebe3679b68d73119a64c66f7cfffa2f0e2d89db4b98544e9ce97e9",
-     "size": 8531
+     "sha256": "3ea80e20da05f9ed9699b9d2e5e56b37768c74998cfb75ab8359ee06c88cc0e7",
+     "size": 8530
     }
    ]
   },
@@ -897,7 +897,7 @@
    "authorUrl": "https://github.com/vwillcox",
    "category": "Home lab",
    "glyph": "🖥️",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "kind": "dart",
    "entry": "servers_widget.dart",
    "types": [
@@ -909,7 +909,7 @@
    "files": [
     {
      "path": "servers_widget.dart",
-     "sha256": "bfc45beefeafebf48dcec735ee3f3370576ddef786e74d280ebae8beec22c05e",
+     "sha256": "7ad50c717e2148e039c6859c81681b85f296410b71ec5ab5321b63fc19f2e507",
      "size": 15161
     }
    ]
