@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "repo": "vwillcox/HomeCanvas-Widgets",
- "commit": "c1b6d5594401b13cae124d6c8b1d92f6aec9cfa5",
- "generated": "2026-11-28T23:20:02Z",
+ "commit": "e10185f6e70704402c6cb5616b04117adcc65113",
+ "generated": "2026-11-29T10:27:12Z",
  "addons": [
   {
    "id": "air_quality",
