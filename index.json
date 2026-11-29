@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "repo": "vwillcox/HomeCanvas-Widgets",
- "commit": "e10185f6e70704402c6cb5616b04117adcc65113",
- "generated": "2026-11-29T10:27:12Z",
+ "commit": "f6a6bd287d321118dd26a0e1ca0b500aa5f839d2",
+ "generated": "2026-11-29T10:30:50Z",
  "addons": [
   {
    "id": "air_quality",
@@ -737,6 +737,88 @@
      "path": "parcels_widget.dart",
      "sha256": "c68f87237c3c4257ddbc18626f0f9116a0e4cf7cc3e41e424a3615b7e1aab495",
      "size": 2627
+    }
+   ]
+  },
+  {
+   "id": "pc_control",
+   "name": "PC control",
+   "description": "Your computers on the panel: switch them off or to sleep, wake them, and say \"turn the PC off\". Each runs the HomeCanvas helper (Linux, Windows or macOS), paired under Settings → Sharing → Paired devices.",
+   "author": "Vincent Willcox",
+   "authorUrl": "https://github.com/vwillcox",
+   "category": "Home lab",
+   "glyph": "🖥️",
+   "version": "1.0.0",
+   "kind": "dart",
+   "entry": "pc_control.dart",
+   "types": [
+    "pc_control"
+   ],
+   "permissions": [],
+   "minApp": "2.1.0",
+   "screenshot": "screenshot.png",
+   "starts": true,
+   "files": [
+    {
+     "path": "pc_control.dart",
+     "sha256": "f9df6837057d437a795e794bc1da2eb0d47271db64064466f663b262fbd22c6f",
+     "size": 2090
+    },
+    {
+     "path": "pc_off_choice.dart",
+     "sha256": "a81b5e7b134f88a975f062b796fbae8100d403dc3527f586b9350746c8d259cf",
+     "size": 1686
+    },
+    {
+     "path": "pc_settings.dart",
+     "sha256": "a7c83c0cbb944cb8f3ffdad4d2f16b5ecf713b93fc0e5b01f706a50c132d697b",
+     "size": 7045
+    },
+    {
+     "path": "pc_tile.dart",
+     "sha256": "671b078d3df5238acaccd4c7ed06fbf600548e3150a70a1975e478a7d4397159",
+     "size": 10129
+    },
+    {
+     "path": "pc_voice.dart",
+     "sha256": "de3756ad477308f5affc21676646f70270c1fd4e05be4b7cb2c7504ab34ac74f",
+     "size": 1240
+    }
+   ]
+  },
+  {
+   "id": "phone_share",
+   "name": "Phone sharing",
+   "description": "Share photos, videos, links, notes and parcel tracking to the panel from the HomeCanvas Share app on Android, end-to-end encrypted, and send links back with “Send to…”. Pair each phone under Settings → Sharing → Paired devices.",
+   "author": "Vincent Willcox",
+   "authorUrl": "https://github.com/vwillcox",
+   "category": "Home lab",
+   "glyph": "📱",
+   "version": "1.0.0",
+   "kind": "dart",
+   "entry": "phone_share.dart",
+   "types": [],
+   "permissions": [
+    "files"
+   ],
+   "minApp": "2.1.0",
+   "screenshot": "screenshot.png",
+   "starts": true,
+   "files": [
+    {
+     "path": "phone_receiver.dart",
+     "sha256": "925d2d70d788ee3e7858f52ca3d65ba4fed87641895d9e2fb31c07f8684115b0",
+     "size": 12107
+    },
+    {
+     "path": "phone_settings.dart",
+     "sha256": "f4ab3525bab98040bfd32677517fa0fccc6bdef31b53fc09ce910d33046944c4",
+     "size": 4601
+    },
+    {
+     "path": "phone_share.dart",
+     "sha256": "ed5f176d27dd329d1651774db898f96bca7f8ba780986e866035af9c87a5b52d",
+     "size": 1876
     }
    ]
   },
