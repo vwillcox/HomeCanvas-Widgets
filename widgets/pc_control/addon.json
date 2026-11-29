@@ -1,0 +1,18 @@
+{
+  "name": "PC control",
+  "description": "Your computers on the panel: switch them off or to sleep, wake them, and say \"turn the PC off\". Each runs the HomeCanvas helper (Linux, Windows or macOS), paired under Settings → Sharing → Paired devices.",
+  "author": "Vincent Willcox",
+  "authorUrl": "https://github.com/vwillcox",
+  "category": "Home lab",
+  "glyph": "🖥️",
+  "version": "1.0.0",
+  "kind": "dart",
+  "entry": "pc_control.dart",
+  "types": [
+    "pc_control"
+  ],
+  "permissions": [],
+  "minApp": "2.1.0",
+  "screenshot": "screenshot.png",
+  "starts": true
+}
