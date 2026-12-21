@@ -72,6 +72,12 @@ class Checks(unittest.TestCase):
         return folder
 
     def errors(self):
+        return self.report().errors
+
+    def notes(self):
+        return self.report().notes
+
+    def report(self):
         rep = catalogue.Report()
         m = catalogue.read_manifest("tide", rep)
         catalogue.check_manifest("tide", m, rep)
@@ -82,7 +88,7 @@ class Checks(unittest.TestCase):
             "theme": catalogue.check_theme,
         }[m["kind"]]
         check("tide", m, own, rep)
-        return rep.errors
+        return rep
 
     def test_a_plain_widget_passes(self):
         self.addon()
@@ -142,6 +148,36 @@ class Checks(unittest.TestCase):
         self.assertTrue(any("without TLS" in e for e in self.errors()))
         self.addon(GOOD + "\nconst u = 'http://homeassistant.local:8123';\n")
         self.assertEqual(self.errors(), [])
+
+    def test_any_certificate_at_all_is_refused(self):
+        for anything in (
+            "HttpClient()..badCertificateCallback = (cert, host, port) => true;",
+            "HttpClient()..badCertificateCallback = (_, _, _) { return true; };",
+            "IOHttpClientAdapter(validateCertificate: (c, h, p) => true);",
+        ):
+            self.addon(GOOD + f"\nvoid f() {{ {anything} }}\n", permissions=["network"])
+            self.assertTrue(any("takes any certificate" in e for e in self.errors()), anything)
+
+    def test_pinning_a_certificate_is_for_a_maintainer_to_read(self):
+        pinned = GOOD + (
+            "\nvoid f(String pin) { HttpClient(context: SecurityContext(withTrustedRoots: false))"
+            "..badCertificateCallback = (cert, host, port) => sha(cert.der) == pin; }\n"
+        )
+        self.addon(pinned, permissions=["network"])
+        self.assertEqual(self.errors(), [])
+        note = [n for n in self.notes() if "which certificates to trust" in n]
+        self.assertEqual(len(note), 1)
+        self.assertIn("badCertificateCallback, withTrustedRoots", note[0])
+        self.assertNotIn("validateCertificate", note[0])
+        # Dio's own check comes too late to keep a token from an impostor.
+        self.addon(GOOD + "\nvoid f() { IOHttpClientAdapter(validateCertificate: (c, h, p) => ok(c)); }\n")
+        self.assertTrue(any("only once the request has gone" in n for n in self.notes()))
+
+    def test_words_about_certificates_are_not_code(self):
+        self.addon(GOOD + "\nconst help = 'badCertificateCallback = (c, h, p) => true';\n"
+                   "// HttpOverrides would be wrong here.\n")
+        self.assertEqual(self.errors(), [])
+        self.assertFalse(any("certificates" in n for n in self.notes()))
 
     def test_another_addons_files_are_not_imported(self):
         self.addon("import '../clock/clock_widget.dart';\n" + GOOD)
