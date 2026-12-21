@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "repo": "vwillcox/HomeCanvas-Widgets",
- "commit": "749b5485fc8ff505a5d541738976331b91a7494c",
- "generated": "2026-12-17T20:29:12Z",
+ "commit": "49ea1a4cdb1d2910a10a65c97cb830493a42eaf4",
+ "generated": "2026-12-21T20:50:11Z",
  "addons": [
   {
    "id": "air_quality",
@@ -286,6 +286,38 @@
      "path": "countdowns_widget.dart",
      "sha256": "9f0157bcb1524b7e6de0a34b89411a3e2ac9c5679400935ad541d5ea52d25a6f",
      "size": 10504
+    }
+   ]
+  },
+  {
+   "id": "dms1e4_pc_stats",
+   "name": "PC stats",
+   "description": "CPU and GPU usage and temperatures of a Windows PC on a home network over HTTPS. Install from https://github.com/dms1e4/PFMonitor: Windows service HomeCanvasPcStats, firewall rule for the panel IP only, optional third-party kernel driver PawnIO for CPU temp (separate, explicit consent, verified hash/version/signature; without it CPU temp n/a, cpu_temp_unavailable). Fits 2x2 up; 3x3 recommended.",
+   "author": "Simone",
+   "authorUrl": "https://github.com/dms1e4",
+   "category": "Home lab",
+   "glyph": "🖥️",
+   "version": "0.5.1",
+   "kind": "dart",
+   "entry": "dms1e4_pc_stats.dart",
+   "types": [
+    "dms1e4_pc_stats"
+   ],
+   "permissions": [
+    "network"
+   ],
+   "minApp": "2.1.1",
+   "screenshot": "screenshot.png",
+   "files": [
+    {
+     "path": "dms1e4_pc_stats.dart",
+     "sha256": "7b29b93c4278ee95db8f4f44c2cb4342a3e045a94015b4e525f0a56578e82b8d",
+     "size": 87389
+    },
+    {
+     "path": "pc_stats_api.dart",
+     "sha256": "82c67b706f31fc6486dd1d4243372dd3d8de2b3300457b0389f83501bd06f1de",
+     "size": 10179
     }
    ]
   },
