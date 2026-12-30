@@ -9,16 +9,19 @@ import 'package:home_canvas/l10n/l10n.dart';
 import 'package:home_canvas/widgets/pause_when_hidden.dart';
 import 'package:home_canvas/widgets/shown_timers.dart';
 
+import 'android_library.dart';
+import 'android_pages.dart';
 import 'android_session.dart';
 
 /// The chosen apps, how Android is, and a way to stop it.
 class AndroidTile extends StatefulWidget {
-  const AndroidTile({super.key, required this.w, this.session});
+  const AndroidTile({super.key, required this.w, this.session, this.library});
 
   final DashboardWidgetContext w;
 
   /// The panel's own unless given.
   final AndroidSession? session;
+  final AndroidLibrary? library;
 
   @override
   State<AndroidTile> createState() => _AndroidTileState();
@@ -27,6 +30,7 @@ class AndroidTile extends StatefulWidget {
 class _AndroidTileState extends State<AndroidTile>
     with PauseWhenHidden, ShownTimers {
   AndroidSession get _session => widget.session ?? AndroidSession.instance;
+  AndroidLibrary get _library => widget.library ?? AndroidLibrary.instance;
 
   /// Touched once: the next touch stops Android.
   bool _sure = false;
@@ -37,6 +41,9 @@ class _AndroidTileState extends State<AndroidTile>
     super.initState();
     unawaited(_session.refresh());
     everyWhileShown(const Duration(minutes: 1), _session.refresh);
+    // Often, so what was just got from F-Droid is there on the way back.
+    unawaited(_library.refresh());
+    everyWhileShown(const Duration(seconds: 10), _library.refresh);
   }
 
   @override
@@ -68,6 +75,39 @@ class _AndroidTileState extends State<AndroidTile>
     );
   }
 
+  /// The chosen ones first, then the rest of what is installed.
+  List<AndroidApp> _apps() {
+    final chosen = <AndroidApp>[];
+    for (final row in widget.w.rows('apps')) {
+      final package = '${row['package'] ?? ''}'.trim();
+      final app = AndroidApp.fromRow(row, icon: _library.find(package)?.icon);
+      if (app != null) chosen.add(app);
+    }
+    if (widget.w.option('show', 'all') == 'chosen') return chosen;
+    final named = {for (final a in chosen) a.package};
+    return [
+      ...chosen,
+      for (final a in _library.apps)
+        if (!named.contains(a.package))
+          AndroidApp(name: a.name, package: a.package, icon: a.icon),
+    ];
+  }
+
+  static String _nothingYet() {
+    final page = AndroidPages.address();
+    return page == null
+        ? tr(
+            'widget.android_apps.noApps',
+            'No Android apps yet. Get some in Settings → System → Android apps.',
+          )
+        : tr(
+            'widget.android_apps.noAppsPage',
+            'No Android apps yet. Get some in Settings → System → Android '
+                'apps, or at {address}',
+            {'address': page},
+          );
+  }
+
   static String? _problemText(AndroidProblem? p) => switch (p) {
     null => null,
     AndroidProblem.badPackage => tr(
@@ -95,12 +135,10 @@ class _AndroidTileState extends State<AndroidTile>
   @override
   Widget build(BuildContext context) {
     final t = widget.w.theme;
-    final apps = [
-      for (final row in widget.w.rows('apps')) ?AndroidApp.fromRow(row),
-    ];
     return ListenableBuilder(
-      listenable: _session,
+      listenable: Listenable.merge([_session, _library]),
       builder: (context, _) {
+        final apps = _apps();
         final state = _session.state;
         if (state == AndroidState.missing) {
           return TileMessage(
@@ -121,13 +159,7 @@ class _AndroidTileState extends State<AndroidTile>
           );
         }
         if (apps.isEmpty) {
-          return TileMessage(
-            tr(
-              'widget.android_apps.addApps',
-              'Add the Android apps to show in the widget settings.',
-            ),
-            theme: t,
-          );
+          return TileMessage(_nothingYet(), theme: t);
         }
         return LayoutBuilder(
           builder: (context, c) => _content(context, c, apps, state, t),
@@ -302,18 +334,17 @@ class _AppButton extends StatelessWidget {
                       color: theme.accent.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(icon * 0.28),
                     ),
-                    child: Text(
-                      app.glyph.isEmpty
-                          ? app.name.characters.first.toUpperCase()
-                          : app.glyph.characters.first,
-                      textScaler: TextScaler.noScaling,
-                      style: TextStyle(
-                        color: theme.accent,
-                        fontSize: icon * 0.52,
-                        height: 1.1,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: app.glyph.isEmpty && app.icon != null
+                        ? Image.file(
+                            app.icon!,
+                            width: icon,
+                            height: icon,
+                            fit: BoxFit.cover,
+                            cacheWidth: 256,
+                            errorBuilder: (_, _, _) => _letter(icon),
+                          )
+                        : _letter(icon),
                   ),
                   SizedBox(height: side * 0.05),
                   SizedBox(
@@ -342,4 +373,17 @@ class _AppButton extends StatelessWidget {
       ),
     );
   }
+
+  Widget _letter(double icon) => Text(
+    app.glyph.isEmpty
+        ? app.name.characters.first.toUpperCase()
+        : app.glyph.characters.first,
+    textScaler: TextScaler.noScaling,
+    style: TextStyle(
+      color: theme.accent,
+      fontSize: icon * 0.52,
+      height: 1.1,
+      fontWeight: FontWeight.w700,
+    ),
+  );
 }

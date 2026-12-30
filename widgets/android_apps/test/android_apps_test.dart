@@ -8,6 +8,7 @@ import 'package:home_canvas/dashboard/dashboard_model.dart';
 import 'package:home_canvas/dashboard/dashboard_theme.dart';
 import 'package:home_canvas/dashboard/widget_registry.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_apps.dart';
+import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_library.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_session.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_tile.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_voice.dart';
@@ -157,12 +158,17 @@ void main() {
 
   test('opening one with Android stopped starts it, and says so', () async {
     final seen = <AndroidState>[];
-    session.addListener(() => seen.add(session.state));
-    final opened = session.open(maps);
-    await pumpEventQueue(times: 3);
-    expect(session.opening, 'app.organicmaps');
-    await opened;
-    expect(seen, [AndroidState.starting, AndroidState.running]);
+    final opening = <String?>{};
+    session.addListener(() {
+      seen.add(session.state);
+      opening.add(session.opening);
+    });
+    await session.open(maps);
+    expect(opening, contains('app.organicmaps'));
+    expect(seen.toSet().toList(), [
+      AndroidState.starting,
+      AndroidState.running,
+    ]);
     expect(session.problem, isNull);
     expect(session.opening, isNull);
     expect(fake.calls.where((c) => c.startsWith('app launch')), [
@@ -338,6 +344,9 @@ void main() {
                 size: size,
                 child: AndroidTile(
                   session: session,
+                  library: AndroidLibrary(
+                    AndroidPaths(data: '/nowhere', cache: '/nowhere'),
+                  ),
                   w: DashboardWidgetContext(
                     config: DashboardWidgetConfig(
                       id: 'a',
@@ -383,7 +392,7 @@ void main() {
       fake.setUp = true;
       await session.refresh();
       await show(tester, apps: 0);
-      expect(find.textContaining('Add the Android apps'), findsOneWidget);
+      expect(find.textContaining('No Android apps yet'), findsOneWidget);
     });
 
     testWidgets('a touch opens; stopping takes two', (tester) async {
@@ -445,6 +454,7 @@ void main() {
     expect(widgetTypes.single.type, 'android_apps');
     expect(androidAppsWidgetType.options.map((o) => o.key), [
       'apps',
+      'show',
       'closeAfter',
     ]);
   });

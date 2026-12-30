@@ -1,6 +1,6 @@
 {
   "name": "Android apps",
-  "description": "Android apps opened from a tile, full screen on the panel. Needs Waydroid set up on the panel first, with the apps installed in it; it is heavy, so the tile can stop Android again to free its memory.",
+  "description": "Android apps opened from a tile, full screen on the panel. Get them from F-Droid, or send an APK from a phone or computer. Needs Waydroid set up on the panel first; it is heavy, so the tile can stop Android again to free its memory.",
   "author": "Vincent Willcox",
   "authorUrl": "https://github.com/vwillcox",
   "category": "Photos, music & TV",
@@ -12,7 +12,10 @@
     "android_apps"
   ],
   "permissions": [
-    "process"
+    "process",
+    "files",
+    "network",
+    "environment"
   ],
   "minApp": "2.2.0",
   "screenshot": "screenshot.png",

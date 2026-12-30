@@ -12,6 +12,7 @@ class AndroidApp {
     required this.name,
     required this.package,
     this.glyph = '',
+    this.icon,
   });
 
   final String name;
@@ -19,6 +20,9 @@ class AndroidApp {
 
   /// An emoji to draw for it, or empty for its first letter.
   final String glyph;
+
+  /// Its own icon, drawn when it has no [glyph].
+  final File? icon;
 
   /// An Android package name: two or more parts with dots between, each
   /// starting with a letter. It is handed to a program as an argument, so
@@ -31,7 +35,7 @@ class AndroidApp {
       package.length <= 255 && _package.hasMatch(package);
 
   /// Null for a row still being filled in: no package yet.
-  static AndroidApp? fromRow(Map<String, dynamic> row) {
+  static AndroidApp? fromRow(Map<String, dynamic> row, {File? icon}) {
     final package = '${row['package'] ?? ''}'.trim();
     if (package.isEmpty) return null;
     final name = '${row['name'] ?? ''}'.trim();
@@ -39,6 +43,7 @@ class AndroidApp {
       name: name.isEmpty ? package.split('.').last : name,
       package: package,
       glyph: '${row['glyph'] ?? ''}'.trim(),
+      icon: icon,
     );
   }
 }
@@ -126,6 +131,7 @@ class AndroidSession extends ChangeNotifier {
     this.lookAgain = const Duration(seconds: 3),
     this.startLimit = const Duration(minutes: 3),
     this.windowLook = const Duration(seconds: 1),
+    this.screenLook = const Duration(milliseconds: 250),
     this._screen,
   });
 
@@ -139,6 +145,9 @@ class AndroidSession extends ChangeNotifier {
 
   /// How long between looks for an app's window once it is launched.
   final Duration windowLook;
+
+  /// How often the screen is put back as Android starts with nothing to show.
+  final Duration screenLook;
 
   /// How many looks a launch is given, and how many launches an app is.
   static const int looks = 8;
@@ -366,13 +375,135 @@ class AndroidSession extends ChangeNotifier {
 
   void _closeIn(Duration? after) {
     _closeTimer?.cancel();
-    _closeTimer = after == null ? null : Timer(after, () => unawaited(stop()));
+    _closeTimer = after == null
+        ? null
+        : Timer(after, () {
+            // Not from under an app being installed.
+            if (_held > 0) return _closeIn(const Duration(minutes: 5));
+            unawaited(stop());
+          });
   }
+
+  int _held = 0;
+
+  /// Runs [work] with Android up, starting it first if need be, with
+  /// nothing on the screen; Android started for it is stopped again
+  /// [idle] after. False when it did not start, or is in the middle of
+  /// starting or stopping.
+  Future<bool> whileUp(
+    Future<void> Function() work, {
+    Duration idle = const Duration(minutes: 10),
+  }) async {
+    if (_busy) return false;
+    _busy = true;
+    _giveUp = false;
+    try {
+      final now = await _ask();
+      switch (now) {
+        case AndroidState.missing || AndroidState.notSetUp:
+          _set(now!);
+          return false;
+        case AndroidState.running:
+          _set(AndroidState.running);
+        default:
+          if (!await _startAlone()) return false;
+          _closeIn(idle);
+      }
+    } on ProcessException {
+      _set(AndroidState.missing);
+      return false;
+    } finally {
+      _busy = false;
+    }
+    _held++;
+    try {
+      await work();
+    } finally {
+      _held--;
+      // What is installed may have changed: asked for again when needed.
+      _installed = const {};
+    }
+    return true;
+  }
+
+  Future<bool> _startAlone() async {
+    _set(AndroidState.starting);
+    // Coming up, Android opens a window for an instant. Without this it is
+    // beside the kiosk; with it, the screen is left on an empty workspace.
+    await screen.prepare();
+    final until = Stopwatch()..start();
+    var upAt = startLimit;
+    var looking = false;
+    Timer.periodic(screenLook, (timer) async {
+      if (until.elapsed > upAt + screenLook * 20 || _opening != null) {
+        return timer.cancel();
+      }
+      if (looking) return;
+      looking = true;
+      await screen.end();
+      looking = false;
+    });
+    final session = await runner.begin(const ['session', 'start']);
+    var ended = false;
+    unawaited(
+      session.ended.then((_) {
+        ended = true;
+        if (!_busy) unawaited(refresh());
+      }),
+    );
+    final tries = startLimit.inMilliseconds ~/ lookAgain.inMilliseconds;
+    for (var i = 0; i < tries && !ended && !_giveUp; i++) {
+      await Future<void>.delayed(lookAgain);
+      if (ended) break;
+      if ((await _list(const Duration(seconds: 30))).isEmpty) continue;
+      if (ended || _giveUp) break;
+      upAt = until.elapsed;
+      _set(AndroidState.running);
+      return true;
+    }
+    upAt = until.elapsed;
+    await runner.run(const [
+      'session',
+      'stop',
+    ], timeout: const Duration(seconds: 30));
+    _set(
+      AndroidState.stopped,
+      problem: _giveUp ? null : AndroidProblem.didNotStart,
+    );
+    return false;
+  }
+
+  /// Shows Android's own page about [package], where it can be uninstalled,
+  /// with the button back over it. False when it didn't come.
+  Future<bool> showDetails(String package) async {
+    await screen.prepare();
+    await runner.run([
+      'app',
+      'intent',
+      'android.settings.APPLICATION_DETAILS_SETTINGS',
+      'package:$package',
+    ], timeout: const Duration(seconds: 30));
+    for (var look = 0; look < looks; look++) {
+      if (await screen.isOpen(_settings) ?? true) {
+        await screen.show(_settings);
+        return true;
+      }
+      await Future<void>.delayed(windowLook);
+    }
+    return false;
+  }
+
+  static const _settings = 'com.android.settings';
+
+  /// The packages installed now, with Android up.
+  Future<Set<String>> packages() => _list(const Duration(seconds: 15));
 
   /// Stops Android and every app in it, which gives back its memory and
   /// takes its window off the screen. False when it would not.
   Future<bool> stop() async {
-    if (_opening != null) return _giveUp = true;
+    if (_opening != null || (_busy && _state == AndroidState.starting)) {
+      return _giveUp = true;
+    }
     if (_busy) return false;
     _busy = true;
     try {
