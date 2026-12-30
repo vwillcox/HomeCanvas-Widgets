@@ -52,9 +52,9 @@ final androidAppsWidgetType = DashboardWidgetType(
         '0': 'Never',
       },
       help:
-          'Counted from the last app opened here. An Android app covers the '
-          'whole screen: this brings the dashboard back by itself, and frees '
-          'the memory. What is open is closed.',
+          'Counted from the last app opened here, to free the memory. What is '
+          'open is closed. The Dashboard button at the right of the screen '
+          'goes back and leaves Android running.',
     ),
   ],
   preview: const [

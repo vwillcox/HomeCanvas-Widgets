@@ -11,6 +11,28 @@ import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android
 import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_session.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_tile.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/android_apps/android_voice.dart';
+import 'package:home_canvas/services/guest_screen.dart';
+
+/// Stands in for the compositor and the button: a launch opens a window,
+/// but for the first [ignored] of them.
+class FakeScreen extends Fake implements GuestScreen {
+  FakeScreen(this.waydroid);
+  final FakeWaydroid waydroid;
+  int ignored = 0;
+  bool canSay = true;
+  final calls = <String>[];
+
+  @override
+  Future<void> prepare() async => calls.add('prepare');
+  @override
+  Future<bool?> isOpen(String package) async => canSay
+      ? waydroid.calls.where((c) => c == 'app launch $package').length > ignored
+      : null;
+  @override
+  Future<void> show(String package) async => calls.add('show $package');
+  @override
+  Future<void> end() async => calls.add('end');
+}
 
 /// Stands in for `waydroid`, answering as 1.6.3's own source does.
 class FakeWaydroid implements WaydroidRunner {
@@ -72,14 +94,18 @@ const maps = AndroidApp(name: 'Maps', package: 'app.organicmaps');
 
 void main() {
   late FakeWaydroid fake;
+  late FakeScreen screen;
   late AndroidSession session;
 
   setUp(() {
     fake = FakeWaydroid();
+    screen = FakeScreen(fake);
     session = AndroidSession(
       runner: fake,
       lookAgain: const Duration(milliseconds: 1),
       startLimit: const Duration(milliseconds: 20),
+      windowLook: const Duration(milliseconds: 1),
+      screen: screen,
     );
   });
   tearDown(() => session.dispose());
@@ -139,6 +165,63 @@ void main() {
     expect(fake.calls.where((c) => c.startsWith('app launch')), [
       'app launch app.organicmaps',
     ]);
+  });
+
+  test('an app taken but never shown is launched again', () async {
+    screen.ignored = 1;
+    await session.open(maps);
+    expect(session.state, AndroidState.running);
+    expect(session.problem, isNull);
+    expect(
+      fake.calls.where((c) => c == 'app launch app.organicmaps').length,
+      2,
+    );
+    expect(screen.calls, ['prepare', 'show app.organicmaps']);
+  });
+
+  test('one that never shows is said, and Android left up', () async {
+    screen.ignored = 99;
+    for (final up in [false, true]) {
+      fake.up = up;
+      fake.calls.clear();
+      await session.open(maps);
+      expect(session.state, AndroidState.running);
+      expect(session.problem, AndroidProblem.didNotOpen);
+      expect(session.opening, isNull);
+      expect(
+        fake.calls.where((c) => c == 'app launch app.organicmaps').length,
+        AndroidSession.launches,
+      );
+    }
+    expect(screen.calls, isNot(contains('show app.organicmaps')));
+  });
+
+  test('where nobody can say, it is launched into Android once up', () async {
+    screen.canSay = false;
+    await session.open(maps);
+    expect(
+      fake.calls.where((c) => c == 'app launch app.organicmaps').length,
+      2,
+    );
+    await session.open(maps);
+    expect(
+      fake.calls.where((c) => c == 'app launch app.organicmaps').length,
+      3,
+    );
+    expect(screen.calls.last, 'show app.organicmaps');
+  });
+
+  test('told to stop while an app opens in Android already up', () async {
+    fake.up = true;
+    screen.ignored = 99;
+    final opened = session.open(maps);
+    await pumpEventQueue(times: 5);
+    expect(session.opening, 'app.organicmaps');
+    expect(await session.stop(), isTrue);
+    await opened;
+    expect(session.state, AndroidState.stopped);
+    expect(session.problem, isNull);
+    expect(screen.calls.last, 'end');
   });
 
   test('one that never comes up is stopped, and said', () async {

@@ -82,6 +82,10 @@ class _AndroidTileState extends State<AndroidTile>
       'widget.android_apps.didNotStart',
       'Android didn’t start.',
     ),
+    AndroidProblem.didNotOpen => tr(
+      'widget.android_apps.didNotOpen',
+      'The app didn’t open. Touch it to try again.',
+    ),
     AndroidProblem.didNotStop => tr(
       'widget.android_apps.didNotStop',
       'Android didn’t stop.',

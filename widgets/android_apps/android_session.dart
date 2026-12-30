@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:home_canvas/services/guest_screen.dart';
+
 /// One app somebody chose for the tile.
 class AndroidApp {
   const AndroidApp({
@@ -101,7 +103,15 @@ enum AndroidState {
   stopping,
 }
 
-enum AndroidProblem { badPackage, notInstalled, didNotStart, didNotStop }
+enum AndroidProblem {
+  badPackage,
+  notInstalled,
+  didNotStart,
+
+  /// Android is up, but the app's window never came.
+  didNotOpen,
+  didNotStop,
+}
 
 /// Android on the panel: whether it is up, opening apps in it, and stopping
 /// it. One for the whole panel, however many tiles show it.
@@ -115,6 +125,8 @@ class AndroidSession extends ChangeNotifier {
     this.runner = const SystemWaydroid(),
     this.lookAgain = const Duration(seconds: 3),
     this.startLimit = const Duration(minutes: 3),
+    this.windowLook = const Duration(seconds: 1),
+    this._screen,
   });
 
   static AndroidSession instance = AndroidSession();
@@ -125,13 +137,25 @@ class AndroidSession extends ChangeNotifier {
   final Duration lookAgain;
   final Duration startLimit;
 
+  /// How long between looks for an app's window once it is launched.
+  final Duration windowLook;
+
+  /// How many looks a launch is given, and how many launches an app is.
+  static const int looks = 8;
+  static const int launches = 3;
+
+  final GuestScreen? _screen;
+
+  /// Puts the app in front, with the button that leads back over it.
+  GuestScreen get screen => _screen ?? GuestScreen.instance;
+
   AndroidState _state = AndroidState.unknown;
   AndroidState get state => _state;
 
   AndroidProblem? _problem;
   AndroidProblem? get problem => _problem;
 
-  /// The package being opened, while Android starts for it.
+  /// The package being opened, until its window is there.
   String? _opening;
   String? get opening => _opening;
 
@@ -139,7 +163,7 @@ class AndroidSession extends ChangeNotifier {
   Timer? _closeTimer;
   bool _busy = false;
 
-  /// Told to stop while still starting.
+  /// Told to stop while still opening something.
   bool _giveUp = false;
 
   bool get isUp =>
@@ -149,10 +173,12 @@ class AndroidSession extends ChangeNotifier {
     if (state == _state && problem == _problem) return;
     _state = state;
     _problem = problem;
-    if (state != AndroidState.starting) _opening = null;
     if (state != AndroidState.running && state != AndroidState.starting) {
       _installed = const {};
-      if (state != AndroidState.stopping) _closeTimer?.cancel();
+      if (state != AndroidState.stopping) {
+        _closeTimer?.cancel();
+        unawaited(screen.end());
+      }
     }
     notifyListeners();
   }
@@ -216,6 +242,7 @@ class AndroidSession extends ChangeNotifier {
       return;
     }
     _busy = true;
+    _giveUp = false;
     try {
       final now = await _ask();
       switch (now) {
@@ -230,7 +257,13 @@ class AndroidSession extends ChangeNotifier {
       _set(AndroidState.missing);
     } finally {
       _busy = false;
+      if (_opening != null) {
+        _opening = null;
+        notifyListeners();
+      }
     }
+    // Asked for while an app was being opened in Android already up.
+    if (_giveUp && _state == AndroidState.running) await stop();
   }
 
   Future<void> _openInRunning(AndroidApp app, Duration? closeAfter) async {
@@ -244,22 +277,50 @@ class AndroidSession extends ChangeNotifier {
       }
     }
     _closeIn(closeAfter);
-    final said = await runner.run([
-      'app',
-      'launch',
-      app.package,
-    ], timeout: const Duration(seconds: 30));
-    _set(
-      AndroidState.running,
-      problem: said == null ? AndroidProblem.didNotStart : null,
-    );
+    _opening = app.package;
+    notifyListeners();
+    await screen.prepare();
+    _set(AndroidState.running, problem: await _bringUp(app));
+  }
+
+  /// Launches [app] and waits for its window, and launches it again when
+  /// none comes: an app asked for just as Android finishes starting is
+  /// sometimes taken and never shown. [launched] when that was done already.
+  Future<AndroidProblem?> _bringUp(
+    AndroidApp app, {
+    bool launched = false,
+  }) async {
+    for (var i = 0; i < launches && !_giveUp; i++) {
+      if (i > 0 || !launched) {
+        await runner.run([
+          'app',
+          'launch',
+          app.package,
+        ], timeout: const Duration(seconds: 30));
+      }
+      for (var look = 0; look < looks && !_giveUp; look++) {
+        final open = await screen.isOpen(app.package);
+        if (open ?? false) {
+          await screen.show(app.package);
+          return null;
+        }
+        await Future<void>.delayed(windowLook);
+        if (open == null) {
+          // Nobody can say. One launch into Android already up is enough.
+          if (i == 0 && launched) break;
+          await screen.show(app.package);
+          return null;
+        }
+      }
+    }
+    return _giveUp ? null : AndroidProblem.didNotOpen;
   }
 
   Future<void> _startWith(AndroidApp app, Duration? closeAfter) async {
     _opening = app.package;
     _set(AndroidState.starting);
+    await screen.prepare();
     final session = await runner.begin(['app', 'launch', app.package]);
-    _giveUp = false;
     var ended = false;
     unawaited(
       session.ended.then((_) {
@@ -275,12 +336,12 @@ class AndroidSession extends ChangeNotifier {
       _installed = await _list(const Duration(seconds: 30));
       if (_installed.isEmpty || _giveUp) continue;
       _closeIn(closeAfter);
-      _set(
-        AndroidState.running,
-        problem: _installed.contains(app.package)
-            ? null
-            : AndroidProblem.notInstalled,
-      );
+      final problem = _installed.contains(app.package)
+          ? await _bringUp(app, launched: true)
+          : AndroidProblem.notInstalled;
+      if (ended || _giveUp) break;
+      _opening = null;
+      _set(AndroidState.running, problem: problem);
       return;
     }
     // Whatever half-started is not left holding memory, or the screen.
@@ -302,7 +363,7 @@ class AndroidSession extends ChangeNotifier {
   /// Stops Android and every app in it, which gives back its memory and
   /// takes its window off the screen. False when it would not.
   Future<bool> stop() async {
-    if (_state == AndroidState.starting) return _giveUp = true;
+    if (_opening != null) return _giveUp = true;
     if (_busy) return false;
     _busy = true;
     try {
