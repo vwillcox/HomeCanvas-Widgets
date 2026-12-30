@@ -1,0 +1,19 @@
+{
+  "name": "ttp sites",
+  "description": "How the sites behind your ttp reverse proxy are doing: which are up, how fast they answer, today's requests and errors, the tunnel, and certificates about to run out. Read from ttp's own status feed on your network.",
+  "author": "Vincent Willcox",
+  "authorUrl": "https://github.com/vwillcox",
+  "category": "Home lab",
+  "glyph": "🚇",
+  "version": "1.0.0",
+  "kind": "dart",
+  "entry": "ttp_sites.dart",
+  "types": [
+    "ttp_sites"
+  ],
+  "permissions": [
+    "network"
+  ],
+  "minApp": "2.0.0",
+  "screenshot": "screenshot.png"
+}
