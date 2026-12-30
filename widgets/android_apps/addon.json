@@ -14,7 +14,7 @@
   "permissions": [
     "process"
   ],
-  "minApp": "2.2.0",
+  "minApp": "2.2.1",
   "screenshot": "screenshot.png",
   "starts": true
 }
