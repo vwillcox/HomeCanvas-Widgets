@@ -144,6 +144,10 @@ class AndroidSession extends ChangeNotifier {
   static const int looks = 8;
   static const int launches = 3;
 
+  /// How many looks at a list without the app in it, as Android starts,
+  /// before it is taken not to be installed: the list fills as it comes up.
+  static const int listings = 8;
+
   final GuestScreen? _screen;
 
   /// Puts the app in front, with the button that leads back over it.
@@ -330,13 +334,18 @@ class AndroidSession extends ChangeNotifier {
       }),
     );
     final tries = startLimit.inMilliseconds ~/ lookAgain.inMilliseconds;
+    var without = 0;
     for (var i = 0; i < tries && !ended && !_giveUp; i++) {
       await Future<void>.delayed(lookAgain);
       if (ended) break;
       _installed = await _list(const Duration(seconds: 30));
       if (_installed.isEmpty || _giveUp) continue;
+      final there =
+          _installed.contains(app.package) ||
+          (await screen.isOpen(app.package) ?? false);
+      if (!there && ++without < listings) continue;
       _closeIn(closeAfter);
-      final problem = _installed.contains(app.package)
+      final problem = there
           ? await _bringUp(app, launched: true)
           : AndroidProblem.notInstalled;
       if (ended || _giveUp) break;

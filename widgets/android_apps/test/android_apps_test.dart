@@ -44,6 +44,9 @@ class FakeWaydroid implements WaydroidRunner {
   bool starts = true;
   bool stops = true;
   Set<String> apps = {'app.organicmaps', 'com.android.settings'};
+
+  /// How many lists, as Android starts, have only some of its apps.
+  int partial = 0;
   final calls = <String>[];
   Completer<void>? session;
 
@@ -65,7 +68,7 @@ class FakeWaydroid implements WaydroidRunner {
       case 'app' when a[1] == 'list':
         return up
             ? [
-                for (final p in apps)
+                for (final p in partial-- > 0 ? {'com.android.settings'} : apps)
                   'Name: x\npackageName: $p\ncategories:\n\tandroid.intent.category.LAUNCHER\n',
               ].join()
             : '';
@@ -177,6 +180,30 @@ void main() {
       2,
     );
     expect(screen.calls, ['prepare', 'show app.organicmaps']);
+  });
+
+  test('a list still filling as Android starts is looked at again', () async {
+    fake.partial = 3;
+    screen.ignored = 1;
+    await session.open(maps);
+    expect(session.problem, isNull);
+    expect(session.state, AndroidState.running);
+    expect(screen.calls.last, 'show app.organicmaps');
+  });
+
+  test('its window there is enough, whatever the list says', () async {
+    fake.partial = 99;
+    await session.open(maps);
+    expect(session.problem, isNull);
+    expect(screen.calls.last, 'show app.organicmaps');
+  });
+
+  test('one never listed after a cold start is said not to be there', () async {
+    fake.apps = {'com.android.settings'};
+    screen.ignored = 99;
+    await session.open(maps);
+    expect(session.problem, AndroidProblem.notInstalled);
+    expect(fake.calls.where((c) => c == 'app list').length, 8);
   });
 
   test('one that never shows is said, and Android left up', () async {
