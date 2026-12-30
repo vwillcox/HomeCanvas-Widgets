@@ -310,7 +310,7 @@ void main() {
     await polls(tester);
     expect(find.text('Not installed: tap for why'), findsOneWidget);
     await press(tester, 'Smart Kettle');
-    expect(find.textContaining('did not install it'), findsOneWidget);
+    expect(find.textContaining('open the Marketplace'), findsOneWidget);
     await gone(tester);
   });
 

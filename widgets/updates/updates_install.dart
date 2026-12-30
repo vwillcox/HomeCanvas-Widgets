@@ -216,9 +216,11 @@ class Installs extends ChangeNotifier {
       }
       if (took == false) {
         return tr(
-          'widget.updates.refused',
-          'Home Assistant did not install it. Its log says why. The token in '
-              'Settings must be an administrator’s.',
+          'widget.updates.refused2',
+          'Home Assistant refused to install it, and its log says why. If '
+              'its Marketplace has a warning you have not accepted, sign in '
+              'as the user whose token the panel has, open the Marketplace '
+              'and accept it, then try again.',
         );
       }
       if (++idle < (took == true || seen ? _settle : _silent)) continue;
