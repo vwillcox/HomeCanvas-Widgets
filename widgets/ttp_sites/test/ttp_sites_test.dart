@@ -283,8 +283,8 @@ void main() {
       tester,
     ) async {
       final slow = Completer<TtpStatus>();
-      final other = 'ttp-status:10.0.0.9:7443/$_pin/$_token';
-      TtpSitesWidget.debugFetch = (c) => c.base.host == '10.0.0.9'
+      final other = 'ttp-status:192.168.1.20:7443/$_pin/$_token';
+      TtpSitesWidget.debugFetch = (c) => c.base.host == '192.168.1.20'
           ? Future.value(
               TtpStatus.parse(jsonEncode(_feed(sites: [_site('new')]))),
             )
