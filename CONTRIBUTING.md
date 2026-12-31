@@ -102,7 +102,18 @@ Asking is not the same as being given: each is for a maintainer to agree
 to, and the plainer the reason in your pull request, the quicker that is.
 
 Never, whatever it declares: `dart:ffi`, `dart:mirrors`, starting a shell,
-fetching from the internet without TLS, or code nobody can read.
+fetching from the internet without TLS, taking any certificate at all, or
+code nobody can read.
+
+A computer or device of your own on the home network, with a certificate it
+made for itself? Have the widget trust that certificate and nothing else:
+its SHA-256 in a setting, checked in `HttpClient`'s `badCertificateCallback`
+with `SecurityContext(withTrustedRoots: false)`, so that nothing is sent
+until it matches. Don't ask anyone to install a certificate authority on
+their panel: it would vouch for every site the panel visits. Dio's
+`validateCertificate` is no good for this, as it is asked only once the
+request, token and all, has gone. The checks point out a widget that
+decides which certificates to trust, for a maintainer to read.
 
 Its entry file ends with what it brings:
 

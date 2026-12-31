@@ -121,6 +121,19 @@ FORBIDDEN = [
     (re.compile(r"[A-Za-z0-9+/=]{1500,}"), "carries a long encoded blob"),
 ]
 
+# Deciding for itself which certificates to trust. Pinning a device's own
+# certificate is how an add-on reaches a computer on the home network without
+# anybody installing a certificate authority on their panel, so it may; but a
+# maintainer reads how. One that takes any certificate at all has no TLS.
+TRUSTS = re.compile(
+    r"\b(badCertificateCallback|onBadCertificate|validateCertificate"
+    r"|withTrustedRoots|setTrustedCertificates(?:Bytes)?|HttpOverrides)\b"
+)
+TRUSTS_ANY = re.compile(
+    r"\b(badCertificateCallback|onBadCertificate|validateCertificate)\s*[=:]\s*"
+    r"\([^()]*\)\s*(?:=>\s*true\b|\{\s*return\s+true\s*;\s*\})"
+)
+
 IMPORT = re.compile(r"""^\s*(?:import|export|part)\s+['"]([^'"]+)['"]""", re.M)
 ALLOWED_DART = {
     "dart:async", "dart:collection", "dart:convert", "dart:core", "dart:io",
@@ -397,6 +410,7 @@ def check_dart(id, m, own, rep):
         return
     declared = set(m.get("permissions") or [])
     used = set()
+    trusts = set()
     everything = ""
     for name in own:
         with open(os.path.join(folder, name), encoding="utf-8") as f:
@@ -428,6 +442,10 @@ def check_dart(id, m, own, rep):
                 used.add(perm)
                 if perm not in declared:
                     rep.error(where, f'{meaning}: say so with "{perm}" in "permissions", or do without')
+        hit = TRUSTS_ANY.search(calls)
+        if hit:
+            rep.error(where, f"takes any certificate at all ({hit.group(1)} gives true), which no add-on may: that is no TLS")
+        trusts.update(TRUSTS.findall(calls))
         for url in URL.findall(code):
             parts = urlsplit(url)
             if parts.scheme == "http" and parts.hostname and not private_host(parts.hostname):
@@ -445,6 +463,13 @@ def check_dart(id, m, own, rep):
             rep.error(id, f'lists the type "{t}", which its Dart does not declare')
     for perm in sorted(declared):
         rep.note(id, f"permission “{perm}”: {PERMISSIONS[perm][0]}")
+    if trusts:
+        late = (
+            "; dio's validateCertificate is asked only once the request has gone"
+            if "validateCertificate" in trusts else ""
+        )
+        rep.note(id, f"decides for itself which certificates to trust ({', '.join(sorted(trusts))}): "
+                     f"read that it is decided in the handshake, before anything is sent{late}")
 
 
 def check_json(id, m, own, rep):
