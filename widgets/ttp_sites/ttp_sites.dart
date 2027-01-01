@@ -398,7 +398,7 @@ class TtpBoard extends StatelessWidget {
         'ttp can’t check this one from where it is',
       ),
     if (s.state == SiteState.down && s.since != null)
-      tr('widget.ttp_sites.since', 'since {when}', {
+      tr('widget.ttp_sites.since', 'went down {when}', {
         'when': _ago(s.since!, now),
       }),
     if (s.certDays != null)
