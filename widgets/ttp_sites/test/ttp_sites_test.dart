@@ -205,6 +205,16 @@ void main() {
       expect(y('wiki'), lessThan(y('spare')));
     });
 
+    testWidgets('says when a site that is down went down', (tester) async {
+      TtpSitesWidget.debugFetch = (_) async =>
+          TtpStatus.parse(jsonEncode(_feed()));
+      await _show(tester);
+      expect(find.text('1 down'), findsOneWidget);
+      await tester.tap(find.text('no reply'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('went down 12 min ago'), findsOneWidget);
+    });
+
     testWidgets('tells more about a site that is touched', (tester) async {
       TtpSitesWidget.debugFetch = (_) async =>
           TtpStatus.parse(jsonEncode(_feed()));
