@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "repo": "vwillcox/HomeCanvas-Widgets",
- "commit": "287c932b6faa65ac0d1021981372faa905092b41",
- "generated": "2027-01-01T11:43:17Z",
+ "commit": "fd641b9324f8123ed12d0925021e02b4d52002ea",
+ "generated": "2027-01-01T12:11:58Z",
  "addons": [
   {
    "id": "air_quality",
@@ -2077,7 +2077,7 @@
    "authorUrl": "https://github.com/vwillcox",
    "category": "Home lab",
    "glyph": "🚇",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "kind": "dart",
    "entry": "ttp_sites.dart",
    "types": [
@@ -2096,8 +2096,8 @@
     },
     {
      "path": "ttp_sites.dart",
-     "sha256": "88172165c217919bb2b05ed9192914c9c054146b87bf396a54c6ceb9caa21f7c",
-     "size": 24373
+     "sha256": "ebd4b572bf250e9a7fbe39dc820602fe24f1996a37fdeab7c677d1960cb2bdb4",
+     "size": 24377
     }
    ]
   },
