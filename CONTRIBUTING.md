@@ -136,7 +136,9 @@ panel and writes down what is said (the Note taker uses it). `addPages`
 puts read-only pages on the panel's web address while the dashboard editor
 is on, for the home network only and a browser signed in to the editor (or
 a paired device's token, as a bearer token); `host.pagesAddress` says where
-they are, to send to a phone or computer. `lib/addons/addon_host.dart` in HomeCanvas says what each
+they are, to send to a phone or computer. `addChanges` answers a POST to them,
+from a signed-in browser on one of the panel's own pages and never from a
+paired device's token (HomeCanvas 2.2.0; the Android apps add-on uses it). `lib/addons/addon_host.dart` in HomeCanvas says what each
 of these does. It may bring no widget at all: `"types": []`, and a
 `widgetTypes` that is an empty list, as Phone sharing does.
 
