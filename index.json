@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "repo": "vwillcox/HomeCanvas-Widgets",
- "commit": "29a024678e47b61e310e68d5fa4f8a17a479c0f0",
- "generated": "2026-12-30T14:39:18Z",
+ "commit": "287c932b6faa65ac0d1021981372faa905092b41",
+ "generated": "2027-01-01T11:43:17Z",
  "addons": [
   {
    "id": "air_quality",
@@ -26,6 +26,77 @@
      "path": "air_quality_widget.dart",
      "sha256": "abad0b27e0515ce3c3f60b0bb841309d74f58d2318f7a40951f3287b4064290f",
      "size": 8410
+    }
+   ]
+  },
+  {
+   "id": "android_apps",
+   "name": "Android apps",
+   "description": "Android apps opened from a tile, full screen on the panel. Get them from F-Droid, or send an APK from a phone or computer. Needs Waydroid set up on the panel first; it is heavy, so the tile can stop Android again to free its memory.",
+   "author": "Vincent Willcox",
+   "authorUrl": "https://github.com/vwillcox",
+   "category": "Photos, music & TV",
+   "glyph": "🤖",
+   "version": "1.0.0",
+   "kind": "dart",
+   "entry": "android_apps.dart",
+   "types": [
+    "android_apps"
+   ],
+   "permissions": [
+    "process",
+    "files",
+    "network",
+    "environment"
+   ],
+   "minApp": "2.2.0",
+   "screenshot": "screenshot.png",
+   "starts": true,
+   "files": [
+    {
+     "path": "android_apk.dart",
+     "sha256": "048dd7085f2af1bdc1d1771078020dcd4565d8d0abdc7ae196113f3e5b79b3a9",
+     "size": 8659
+    },
+    {
+     "path": "android_apps.dart",
+     "sha256": "9e6904e7f0b331c94c1896fc392673e19c822035611e371011ad77f5d8f86cd3",
+     "size": 3421
+    },
+    {
+     "path": "android_installer.dart",
+     "sha256": "4f114cc7f39a071717965f7b6456c1d43a4c145be199f671e653bbc59225f2fb",
+     "size": 12974
+    },
+    {
+     "path": "android_library.dart",
+     "sha256": "51918409307a39b3c7dee39bba88344e8bc75f3dbd6a0cdcf1b03bdd1ebcc85e",
+     "size": 4013
+    },
+    {
+     "path": "android_pages.dart",
+     "sha256": "9260a5af7b6d075700cfc057592d8897a1021d415cdbfb82667541c3de793662",
+     "size": 12560
+    },
+    {
+     "path": "android_session.dart",
+     "sha256": "490eb6e0b98f903cb0283026db1ddfc1edb6db002566d3fd6e626db77d889776",
+     "size": 16286
+    },
+    {
+     "path": "android_settings.dart",
+     "sha256": "ed026cc3826ac80fb562b5de66cd26c4079c69e8c54ec1bf9035e5bbcb6726e8",
+     "size": 3175
+    },
+    {
+     "path": "android_tile.dart",
+     "sha256": "d11518678d6d539266dcf58995cf3caeaaaaa5012b9d74cbd975ad12d26db832",
+     "size": 12142
+    },
+    {
+     "path": "android_voice.dart",
+     "sha256": "cbe0c8c6a40695f6091cc2530414d94e738ecd2eb5aa2168bbdb904d351b5456",
+     "size": 795
     }
    ]
   },
@@ -1999,6 +2070,38 @@
    ]
   },
   {
+   "id": "ttp_sites",
+   "name": "ttp sites",
+   "description": "How the sites behind your ttp reverse proxy are doing: which are up, how fast they answer, today's requests and errors, the tunnel, and certificates about to run out. Read from ttp's own status feed on your network.",
+   "author": "Vincent Willcox",
+   "authorUrl": "https://github.com/vwillcox",
+   "category": "Home lab",
+   "glyph": "🚇",
+   "version": "1.0.0",
+   "kind": "dart",
+   "entry": "ttp_sites.dart",
+   "types": [
+    "ttp_sites"
+   ],
+   "permissions": [
+    "network"
+   ],
+   "minApp": "2.0.0",
+   "screenshot": "screenshot.png",
+   "files": [
+    {
+     "path": "ttp_feed.dart",
+     "sha256": "769be59730ca556c650486d8fa655a32f4da79b474d67cf620a4b9f7d5be584a",
+     "size": 8005
+    },
+    {
+     "path": "ttp_sites.dart",
+     "sha256": "88172165c217919bb2b05ed9192914c9c054146b87bf396a54c6ceb9caa21f7c",
+     "size": 24373
+    }
+   ]
+  },
+  {
    "id": "tv",
    "name": "TV remote",
    "description": "Controls a Hisense VIDAA television: power, volume, channel and a direction pad. Set the address in Settings → Television.",
@@ -2056,12 +2159,12 @@
   {
    "id": "updates",
    "name": "Updates",
-   "description": "Updates waiting across the house: Immich against its latest release, Home Assistant’s own updates, and UniFi firmware — in one list, or a tick when there are none.",
+   "description": "Updates waiting across the house: Immich against its latest release, Home Assistant’s own updates, and UniFi firmware — in one list, or a tick when there are none. Home Assistant’s can be installed from the panel, after it asks.",
    "author": "Vincent Willcox",
    "authorUrl": "https://github.com/vwillcox",
    "category": "Home lab",
    "glyph": "⬆️",
-   "version": "1.0.1",
+   "version": "1.1.0",
    "kind": "dart",
    "entry": "updates_widget.dart",
    "types": [
@@ -2072,9 +2175,14 @@
    "screenshot": "screenshot.png",
    "files": [
     {
+     "path": "updates_install.dart",
+     "sha256": "0a631024ea203de552b0819e2a8cf4aa02fa3cdfb31319974100959b43f730ab",
+     "size": 12861
+    },
+    {
      "path": "updates_widget.dart",
-     "sha256": "ed018449570b129938ef35a351d1d7cbe21f2d1e08bf59df54a340f3c30bd56e",
-     "size": 11988
+     "sha256": "f85cf1ca4a4d517c6eb59305e9537ef9c5a267831930349bc0e0d8162e2e368f",
+     "size": 20677
     }
    ]
   },
