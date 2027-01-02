@@ -28,6 +28,14 @@ or say **"hey canvas, make CheerLights purple"**.
 - **By voice**, the account is the first CheerLights tile's that has one.
   "What colour is CheerLights?" says what it is, while a tile is watching.
 
+- **Your own lights.** If Home Assistant has the lights at home follow
+  CheerLights, pick the helper (`input_boolean`) or switch that turns that on
+  and off in the tile's settings. "Follow CheerLights" and "Normal" are then
+  on the tile where the colours are, or else in its window, and "hey canvas,
+  set the lights to follow CheerLights", "stop following CheerLights" and
+  "set the lights to normal" do the same. The tile only turns the switch:
+  what the lights do when it goes off is for your automation to say.
+
 The eleven colours are red, green, blue, cyan, white, old lace, purple,
 magenta, yellow, orange and pink, with the spec's HEX values (green is
 `#008000`, old lace `#fdf5e6`). A sentence names a colour by the CheerLights
