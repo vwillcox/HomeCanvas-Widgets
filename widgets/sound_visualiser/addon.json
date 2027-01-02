@@ -1,0 +1,19 @@
+{
+  "name": "Sound visualiser",
+  "description": "The sound in the room, drawn live from the panel's microphones: spectrum bars, VU meters with one dial to eight, an oscilloscope, fireworks, a tunnel, the Talktech logo dancing, seventeen in all. Touch it for the whole screen. Nothing heard is recorded, kept or sent, and the microphones are only open while it can be seen.",
+  "author": "Vincent Willcox",
+  "authorUrl": "https://github.com/vwillcox",
+  "category": "Photos, music & TV",
+  "glyph": "🎙️",
+  "version": "1.0.0",
+  "kind": "dart",
+  "entry": "sound_visualiser.dart",
+  "types": [
+    "sound_visualiser"
+  ],
+  "permissions": [
+    "process"
+  ],
+  "minApp": "2.0.0",
+  "screenshot": "screenshot.png"
+}
