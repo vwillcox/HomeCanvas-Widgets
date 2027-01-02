@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "repo": "vwillcox/HomeCanvas-Widgets",
- "commit": "e2c317f09468d7f42b7c79ced0cd356764e83bc5",
- "generated": "2027-01-02T10:26:10Z",
+ "commit": "ad04490001b84a147c7d1f3701d1df39a4770b03",
+ "generated": "2027-01-02T11:46:52Z",
  "addons": [
   {
    "id": "air_quality",
@@ -1385,6 +1385,88 @@
      "path": "social_widgets.dart",
      "sha256": "14743992775221519c6e3fdc5ae23b0563bb8d4ef69d58b5004366c753262efc",
      "size": 11559
+    }
+   ]
+  },
+  {
+   "id": "sound_visualiser",
+   "name": "Sound visualiser",
+   "description": "The sound in the room, drawn live from the panel's microphones: spectrum bars, VU meters with one dial to eight, an oscilloscope, fireworks, a tunnel, the Talktech logo dancing, seventeen in all. Touch it for the whole screen. Nothing heard is recorded, kept or sent, and the microphones are only open while it can be seen.",
+   "author": "Vincent Willcox",
+   "authorUrl": "https://github.com/vwillcox",
+   "category": "Photos, music & TV",
+   "glyph": "🎙️",
+   "version": "1.0.0",
+   "kind": "dart",
+   "entry": "sound_visualiser.dart",
+   "types": [
+    "sound_visualiser"
+   ],
+   "permissions": [
+    "process"
+   ],
+   "minApp": "2.0.0",
+   "screenshot": "screenshot.png",
+   "files": [
+    {
+     "path": "full_screen.dart",
+     "sha256": "9092f213142dc0ae3142547f3b4720e5170eeaf950fc5df0234f530589a35703",
+     "size": 7359
+    },
+    {
+     "path": "microphones.dart",
+     "sha256": "71ee00846a9bd3f4246258cf7de3d7fc8114b655b15817905de7dc9ffc548450",
+     "size": 10263
+    },
+    {
+     "path": "scene.dart",
+     "sha256": "e4737796960f0a6746c938b94edf4564107949498ccdcd8725b2353bdc32ec77",
+     "size": 3558
+    },
+    {
+     "path": "scene_meters.dart",
+     "sha256": "65197caab3b1b67dc2f8027429c504e5fde3f56835c3a0cfc543c1412f89b6de",
+     "size": 9991
+    },
+    {
+     "path": "scenes_motion.dart",
+     "sha256": "12a5d54bd185eda7fa5cc1991ad54630f4735e87634943d27c3ef1e6af2c227d",
+     "size": 11256
+    },
+    {
+     "path": "scenes_spectrum.dart",
+     "sha256": "b5e6414dfb5a1968c1494ada0a160bf0a378d64b9d6fd459c989916b44185482",
+     "size": 8802
+    },
+    {
+     "path": "scenes_talktech.dart",
+     "sha256": "73e21a222522f1dbce19309980a4a424ae171e207d1ea5fcb77768e41cdd2e7a",
+     "size": 9730
+    },
+    {
+     "path": "sound_analyser.dart",
+     "sha256": "f17b5e47b31e1e8f6ecfa3e23b76d7bd8aa86b9383b605f939936213ab3c993b",
+     "size": 16031
+    },
+    {
+     "path": "sound_view.dart",
+     "sha256": "d92db468a94ee548c39b1621d8145a97ecff74027fe84449442bc37a113dc11c",
+     "size": 4159
+    },
+    {
+     "path": "sound_visualiser.dart",
+     "sha256": "3ad0a50a330a7fdb3392668ad7f1284680e1624a80cf8ae85467896710601838",
+     "size": 7423
+    },
+    {
+     "path": "styles.dart",
+     "sha256": "14bb98778408e3a425a7fbfe080ec2c32cc9eceb0dc155d3d032c315118884da",
+     "size": 4848
+    },
+    {
+     "path": "talktech_logo.dart",
+     "sha256": "c93754a7cb9a4297b5333daefc0b0f4e258b71cf014f291a07c10e1d7bbfc58e",
+     "size": 8628
     }
    ]
   },
