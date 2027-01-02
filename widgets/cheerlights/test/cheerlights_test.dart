@@ -12,12 +12,15 @@ import 'package:home_canvas/dashboard/widget_registry.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights_colours.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights_feed.dart';
+import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights_follow.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights_send.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights_tile.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights_voice.dart';
 import 'package:home_canvas/dashboard/widgets/custom/addons/cheerlights/cheerlights_words.dart';
 import 'package:home_canvas/services/bluesky_api.dart';
 import 'package:home_canvas/services/config_service.dart';
+import 'package:home_canvas/services/home_assistant_service.dart';
+import 'package:provider/provider.dart';
 
 /// One of the spec's files, copied beside these tests: here once the add-on
 /// is built into the app, or in the add-on's own folder.
@@ -55,6 +58,32 @@ class _Source implements CheerSource {
 
   @override
   void close() => closes++;
+}
+
+/// Home Assistant, with one switch and what was asked of it.
+class _House extends HomeAssistantService {
+  _House() : super(ConfigService());
+
+  bool on = true;
+  bool answers = true;
+  final asked = <String>[];
+
+  @override
+  HaEntity? entity(String id) => HaEntity(id: id, state: on ? 'on' : 'off');
+
+  @override
+  Future<void> refresh() async => notifyListeners();
+
+  @override
+  Future<bool> service(
+    String domain,
+    String service,
+    Map<String, Object?> data,
+  ) async {
+    asked.add('$domain.$service ${data['entity_id']}');
+    if (answers) on = service == 'turn_on';
+    return answers;
+  }
 }
 
 /// Bluesky, as far as signing in and posting go.
@@ -460,6 +489,58 @@ void main() {
       feed.detach();
     });
 
+    test('the lights at home follow, or go back to normal', () async {
+      final done = <bool>[];
+      bool? following = true;
+      final v = CheerVoice(
+        account: () => account,
+        sender: sender,
+        feed: feed,
+        following: () => following,
+        follow: (on) {
+          done.add(on);
+          return true;
+        },
+        clock: () => now,
+      );
+      for (final (said, on) in [
+        ('set the lights to follow cheerlights', true),
+        ('follow cheer lights', true),
+        ('turn cheer lights on', true),
+        ('stop following cheerlights', false),
+        ("don't follow cheer lights", false),
+        ('do not follow cheer lights', false),
+        ('turn off cheer lights', false),
+        ('set the lights to normal', false),
+        ('set them to be normal lights', false),
+        ('normal lights', false),
+      ]) {
+        done.clear();
+        expect(v.hear(said), isNotNull, reason: said);
+        expect(done, [on], reason: said);
+      }
+      done.clear();
+      // A colour is sent; a question, a room, and anything else go on.
+      expect(v.hear('make cheer lights purple'), contains('purple'));
+      expect(v.hear('set the bedroom lights to normal'), isNull);
+      expect(v.hear('turn the lights off'), isNull);
+      v.hear('are the lights following cheer lights');
+      // Normal already: Home Assistant may have more to do.
+      following = false;
+      expect(v.hear('set the lights to normal'), isNull);
+      expect(done, isEmpty);
+      await pumpEventQueue();
+    });
+
+    test('with no switch for them, the lights at home are left alone', () {
+      expect(voice().hear('set the lights to normal'), isNull);
+      expect(voice().hear('follow cheerlights'), contains('Say a colour'));
+      expect(cheerFollowOf({'follow': 'input_boolean.cheer'}), isNotNull);
+      for (final other in ['', 'lock.front_door', 'switch', null]) {
+        expect(cheerFollowOf({'follow': other}), isNull, reason: '$other');
+      }
+    });
+
     test('the account is the first CheerLights tile\'s that has one', () {
       final config = ConfigService();
       DashboardWidgetConfig tile(String type, Map<String, dynamic> o) =>
@@ -682,6 +763,39 @@ void main() {
       );
     });
 
+    testWidgets('the lights at home are switched on a big tile, and in the '
+        'window of a small one', (tester) async {
+      final house = _House();
+      Widget home(Size size) => ChangeNotifierProvider<HomeAssistantService>(
+        create: (_) => house,
+        child: tile({...account, 'follow': 'input_boolean.cheer'}, size: size),
+      );
+      await tester.pumpWidget(home(const Size(913, 553)));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Normal'));
+      await tester.pump();
+      expect(house.asked, ['input_boolean.turn_off input_boolean.cheer']);
+      expect(house.on, isFalse);
+
+      house.answers = false;
+      await tester.tap(find.text('Follow CheerLights'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Home Assistant is not answering'), findsOneWidget);
+
+      house.answers = true;
+      await tester.pumpWidget(home(const Size(436, 256)));
+      await tester.pump();
+      expect(find.text('Follow CheerLights'), findsNothing);
+      await tester.tap(find.text('Purple'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Follow CheerLights'));
+      await tester.pump();
+      expect(house.on, isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('a colour sent by voice makes a big tile wait too', (
       tester,
     ) async {
@@ -720,9 +834,10 @@ void main() {
     expect(widgetTypes.single.options.map((o) => o.key), [
       'handle',
       'appPassword',
+      'follow',
     ]);
     expect(
-      widgetTypes.single.options.last.kind,
+      widgetTypes.single.options[1].kind,
       OptionKind.secret,
       reason: 'the app password is never shown back',
     );

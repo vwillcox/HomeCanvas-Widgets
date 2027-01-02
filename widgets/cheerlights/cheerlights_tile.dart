@@ -15,6 +15,7 @@ import 'package:home_canvas/widgets/pause_when_hidden.dart';
 
 import 'cheerlights_colours.dart';
 import 'cheerlights_feed.dart';
+import 'cheerlights_follow.dart';
 import 'cheerlights_send.dart';
 
 /// The Bluesky account a tile's settings give, or null without both a
@@ -32,6 +33,9 @@ BlueskyAccount? cheerAccountOf(Map<String, dynamic> options) {
 /// To send one: on a tile big enough for the eleven colours at a size for a
 /// finger, they are on it, and a touch sends one; on a smaller one, or one
 /// with no account to send from, a touch opens them in [CheerPicker].
+///
+/// Given a switch in Home Assistant, whether the lights at home follow is
+/// set in the same place as the colours: [CheerFollowSwitch].
 class CheerTile extends StatefulWidget {
   const CheerTile({super.key, required this.w, this.feed, this.sender});
 
@@ -148,7 +152,12 @@ class _CheerTileState extends State<CheerTile>
 
   Future<void> _pick() => showDialog<void>(
     context: context,
-    builder: (_) => CheerPicker(account: account, feed: _feed, sender: sender),
+    builder: (_) => CheerPicker(
+      account: account,
+      feed: _feed,
+      sender: sender,
+      follow: cheerFollowOf(widget.w.config.options),
+    ),
   );
 
   @override
@@ -173,9 +182,15 @@ class _CheerTileState extends State<CheerTile>
       child: _Glance(colour: colour, feed: _feed, theme: t),
     );
     final from = account;
+    final follow = cheerFollowOf(widget.w.config.options);
+    final followRoom = follow == null ? 0.0 : CheerFollowSwitch.height + 8;
     return LayoutBuilder(
       builder: (context, c) {
-        final grid = from == null ? null : CheerTile.gridFor(c.biggest);
+        final grid = from == null
+            ? null
+            : CheerTile.gridFor(
+                Size(c.maxWidth, math.max(0, c.maxHeight - followRoom)),
+              );
         if (grid == null) {
           return Semantics(
             button: true,
@@ -240,6 +255,10 @@ class _CheerTileState extends State<CheerTile>
                 ),
               ),
             ),
+            if (follow != null) ...[
+              const SizedBox(height: 8),
+              CheerFollowSwitch(entity: follow),
+            ],
           ],
         );
       },
@@ -632,11 +651,15 @@ class CheerPicker extends StatefulWidget {
     required this.account,
     required this.feed,
     required this.sender,
+    this.follow,
   });
 
   final BlueskyAccount? account;
   final CheerFeed feed;
   final CheerSender sender;
+
+  /// The switch in Home Assistant for the lights at home, if there is one.
+  final String? follow;
 
   @override
   State<CheerPicker> createState() => _CheerPickerState();
@@ -729,6 +752,10 @@ class _CheerPickerState extends State<CheerPicker> with _Sends<CheerPicker> {
                 ),
               ),
             ),
+            if (widget.follow case final String follow) ...[
+              const SizedBox(height: 12),
+              CheerFollowSwitch(entity: follow),
+            ],
           ],
         ),
       ),

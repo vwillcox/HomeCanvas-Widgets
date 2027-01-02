@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:home_canvas/addons/addon_host.dart';
 import 'package:home_canvas/dashboard/dashboard_model.dart';
 import 'package:home_canvas/dashboard/widget_registry.dart';
 import 'package:home_canvas/services/bluesky_api.dart' show BlueskyAccount;
 import 'package:home_canvas/services/config_service.dart';
+import 'package:home_canvas/services/home_assistant_service.dart';
 
+import 'cheerlights_follow.dart';
 import 'cheerlights_tile.dart';
 import 'cheerlights_voice.dart';
 
@@ -53,6 +57,18 @@ final cheerlightsWidgetType = DashboardWidgetType(
           'colour sent is a post on your account: that is how CheerLights '
           'is set.',
     ),
+    WidgetOption(
+      key: 'follow',
+      label: 'Switch for the lights at home',
+      kind: OptionKind.choice,
+      choicesFrom: 'haEntities',
+      defaultValue: '',
+      help:
+          'If Home Assistant has your own lights follow CheerLights: the '
+          'helper (input_boolean) or switch that turns it on and off. It is '
+          'then on this tile, or in its window, and "hey canvas, set the '
+          'lights to normal" works too.',
+    ),
   ],
   preview: const [
     PreviewLine('💡 CheerLights', scale: 0.11, muted: true),
@@ -65,7 +81,33 @@ final cheerlightsWidgetType = DashboardWidgetType(
 /// Listens for CheerLights by voice.
 void start(AddonHost host) {
   final config = host.find<ConfigService>();
-  host.hear(CheerVoice(account: () => cheerAccountOnPanel(config)).hear);
+  final ha = host.find<HomeAssistantService>();
+  host.hear(
+    CheerVoice(
+      account: () => cheerAccountOnPanel(config),
+      following: () {
+        final now = ha?.entity(cheerFollowOnPanel(config) ?? '');
+        return now == null || now.unavailable ? null : now.on;
+      },
+      follow: (on) {
+        final entity = cheerFollowOnPanel(config);
+        if (entity == null || ha == null || !ha.configured) return false;
+        unawaited(setCheerFollow(ha, entity, on));
+        return true;
+      },
+    ).hear,
+  );
+}
+
+/// The switch voice turns: the first CheerLights tile's that has one.
+String? cheerFollowOnPanel(ConfigService? config) {
+  for (final w
+      in config?.config.dashboard.widgets ?? const <DashboardWidgetConfig>[]) {
+    if (w.type != cheerlightsWidgetType.type) continue;
+    final entity = cheerFollowOf(w.options);
+    if (entity != null) return entity;
+  }
+  return null;
 }
 
 /// The account to send from by voice: the first CheerLights tile's that has
